@@ -15,7 +15,7 @@ button{font:700 1.2rem system-ui;color:#fff;background:#a3123a;border:0;border-r
 </style></head><body>
 <section id="start" class="on"><h1>عسولتي، لكِ هدية</h1><button id="go">افتحي هديتك 🎁</button></section>
 <section id="count"><div>باقي على السنة الجديدة</div><div id="time"></div><div>🎆 2027 🎆</div></section>
-<section id="cake"><video id="lit" src="cake_lit.mp4" muted playsinline loop preload="auto"></video><video id="out" src="cake_out.mp4" muted playsinline preload="auto" style="visibility:hidden"></video><button id="ring" aria-label="أطفئي الشموع">🌬️</button></section>
+<section id="cake"><video id="lit" src="cake_lit.mp4" muted playsinline loop preload="auto"></video><video id="out" src="cake_out.mp4?v=2" muted playsinline preload="auto" style="visibility:hidden"></video><button id="ring" aria-label="أطفئي الشموع">🌬️</button></section>
 <section id="lungs"><video src="lungs.mp4" muted playsinline loop preload="auto"></video><div class="credit">flowers grew instead · CC BY-NC 4.0</div></section>
 <section id="heart"><video src="heart.mp4" muted playsinline loop preload="auto"></video><div class="credit">the heart · CC BY-NC 4.0</div></section>
 <section id="gift"></section>
@@ -53,11 +53,13 @@ function update(){const left=Math.max(0,(target-Date.now())/1000),s=Math.ceil(le
 $('#ring').onclick=()=>{if(pressed)return;pressed=true;
  A.tenSeconds.pause();A.countdownMusic.pause();
  const c=A.cake;c.muted=false;c.currentTime=0;let started=false;
- const final=()=>{if(!started){started=true;A.finalMusic.muted=false;A.finalMusic.currentTime=0;play(A.finalMusic)}};
- c.onended=c.onerror=final;c.play().catch(final);setTimeout(final,20000);
+ const final=()=>{if(!started){started=true;cakeDone=true;next();A.finalMusic.muted=false;A.finalMusic.currentTime=0;play(A.finalMusic)}};
+ c.onended=c.onerror=final;c.play().catch(final);setTimeout(final,90000);
  const t0=Date.now(),r=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/4000);$('#ring').style.setProperty('--p',p*100+'%');
-  if(p==1){clearInterval(r);$('#ring').style.display='none';const o=$('#out');o.style.visibility='visible';play(o);$('#lit').style.visibility='hidden';o.onended=()=>setTimeout(lungs,2500)}},50)};
-let nt;
+  if(p==1){clearInterval(r);$('#ring').style.display='none';const o=$('#out');o.style.visibility='visible';play(o);$('#lit').style.visibility='hidden';o.onended=()=>{filmDone=true;next()}}},50)};
+let nt,cakeDone=false,filmDone=false,moved=false;
+// ننتقل بعد انتهاء صوت الكيكة ومشهدها معاً
+function next(){if(cakeDone&&filmDone&&!moved){moved=true;setTimeout(lungs,1500)}}
 function scene(id,next){clearTimeout(nt);show(id);const v=$('#'+id+' video');v.currentTime=0;play(v);nt=setTimeout(next,20000);$('#'+id).onclick=()=>next()}
 const lungs=()=>scene('lungs',heart),heart=()=>scene('heart',gift);
 function gift(){clearTimeout(nt);show('gift');$('#gift').innerHTML='<iframe src="bouquet.html" title="الباقة والرسالة"></iframe>'}
