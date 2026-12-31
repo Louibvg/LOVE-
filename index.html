@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إلى عسولتي</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05030a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+section{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+section.on{display:flex}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+button{font:700 1.2rem system-ui;color:#fff;background:#a3123a;border:0;border-radius:40px;padding:14px 34px}
+#time{font:700 17vw/1 system-ui;color:#ffe08a;direction:ltr;text-shadow:0 0 30px #ffb34788;font-variant-numeric:tabular-nums}
+#ring{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;padding:0;background:conic-gradient(#ffd36b var(--p,0%),#ffffff30 0);font-size:1.8rem}
+.credit{position:absolute;bottom:8px;font-size:.65rem;opacity:.4}
+</style></head><body>
+<section id="start" class="on"><h1>عسولتي، لكِ هدية</h1><button id="go">افتحي هديتك 🎁</button></section>
+<section id="count"><div>باقي على السنة الجديدة</div><div id="time"></div><div>🎆 2027 🎆</div></section>
+<section id="cake"><video id="lit" src="cake_lit.mp4" muted playsinline loop preload="auto"></video><video id="out" src="cake_out.mp4" muted playsinline preload="auto" style="visibility:hidden"></video><button id="ring" aria-label="أطفئي الشموع">🌬️</button></section>
+<section id="lungs"><video src="lungs.mp4" muted playsinline loop preload="auto"></video><div class="credit">flowers grew instead · CC BY-NC 4.0</div></section>
+<section id="heart"><video src="heart.mp4" muted playsinline loop preload="auto"></video><div class="credit">the heart · CC BY-NC 4.0</div></section>
+<section id="gift"></section>
+<script>
+// ===== ضع روابط الصوت هنا =====
+const SOUNDS={
+ countdownMusic:'https://files.catbox.moe/idrwjf.mp3', // لحن العداد
+ tenSeconds:'https://files.catbox.moe/3wqclf.mp3',     // العشر ثوانٍ
+ cake:'https://files.catbox.moe/uociht.mp3',           // الكيكة والدائرة
+ finalMusic:'https://files.catbox.moe/r933pf.mp3'      // حتى النهاية
+};
+const $=s=>document.querySelector(s);
+const A={};for(const k in SOUNDS){A[k]=new Audio(SOUNDS[k]);A[k].preload='auto'}
+A.countdownMusic.loop=A.finalMusic.loop=true;
+const test=location.search.includes('test');
+let target,ac,lastSec,timer,tenOn=false,pressed=false;
+const show=id=>{document.querySelectorAll('section').forEach(s=>{s.classList.toggle('on',s.id==id);if(s.id!=id)s.querySelectorAll('video').forEach(v=>v.pause())})};
+const play=a=>a.play().catch(()=>{});
+function tick(){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1200;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)}
+$('#go').onclick=()=>{
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ // فتح الصوت على الهاتف من أول لمسة
+ for(const a of Object.values(A)){a.muted=true;a.play().then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}}).catch(()=>a.muted=false)}
+ target=test?Date.now()+25000:new Date(2027,0,1).getTime();
+ show('count');timer=setInterval(update,100);update()};
+function update(){const left=Math.max(0,(target-Date.now())/1000),s=Math.ceil(left);
+ $('#time').textContent=s>10?[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':'):s;
+ const m=A.countdownMusic;
+ if(left>15){if(m.paused){m.muted=false;play(m)}}
+ else if(left>10)m.volume=Math.max(0,(left-10)/5);
+ else m.pause();
+ if(left<=10&&left>0&&!tenOn){tenOn=true;const t=A.tenSeconds;t.muted=false;t.currentTime=10-left;play(t)}
+ if(s!=lastSec){lastSec=s;if(s>10)tick()}
+ if(!left){clearInterval(timer);m.pause();show('cake');play($('#lit'))}}
+$('#ring').onclick=()=>{if(pressed)return;pressed=true;
+ A.tenSeconds.pause();A.countdownMusic.pause();
+ const c=A.cake;c.muted=false;c.currentTime=0;let started=false;
+ const final=()=>{if(!started){started=true;A.finalMusic.muted=false;A.finalMusic.currentTime=0;play(A.finalMusic)}};
+ c.onended=c.onerror=final;c.play().catch(final);setTimeout(final,20000);
+ const t0=Date.now(),r=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/4000);$('#ring').style.setProperty('--p',p*100+'%');
+  if(p==1){clearInterval(r);$('#ring').style.display='none';const o=$('#out');o.style.visibility='visible';play(o);$('#lit').style.visibility='hidden';o.onended=()=>setTimeout(lungs,2500)}},50)};
+let nt;
+function scene(id,next){clearTimeout(nt);show(id);const v=$('#'+id+' video');v.currentTime=0;play(v);nt=setTimeout(next,20000);$('#'+id).onclick=()=>next()}
+const lungs=()=>scene('lungs',heart),heart=()=>scene('heart',gift);
+function gift(){clearTimeout(nt);show('gift');$('#gift').innerHTML='<iframe src="bouquet.html" title="الباقة والرسالة"></iframe>'}
+</script></body></html>
